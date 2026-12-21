@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passport Pages</title>
+<meta name="description" content="A cozy idle game: run a tiny travel agency and fill your passport with stamps.">
+<meta name="theme-color" content="#24364f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23b9462f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23b9462f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.3" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/>
+  </filter>
+</svg>
+
+<header class="top">
+  <h1><span id="ttl">Passport Pages</span><small id="tag"></small></h1>
+  <button class="iconbtn" id="btn-lang" type="button" aria-label="Language">TR</button>
+  <button class="iconbtn" id="btn-sound" type="button" aria-pressed="true">&#9835;</button>
+  <button class="iconbtn" id="btn-help" type="button" aria-label="Help">?</button>
+</header>
+
+<div class="res" role="group" aria-label="Resources">
+  <div><b id="r-coins">0</b><span data-i="coins">Coins</span></div>
+  <div><b id="r-trav">0</b><span data-i="travellers">Travellers</span></div>
+  <div><b id="r-rep">0</b><span data-i="rep">Reputation</span></div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tb-agency" aria-controls="tab-agency" aria-selected="true" data-tab="agency" data-i="tabAgency">Agency</button>
+  <button role="tab" id="tb-passport" aria-controls="tab-passport" aria-selected="false" tabindex="-1" data-tab="passport" data-i="tabPassport">Passport</button>
+  <button role="tab" id="tb-menu" aria-controls="tab-menu" aria-selected="false" tabindex="-1" data-tab="menu" data-i="tabMenu">Menu</button>
+</nav>
+
+<main>
+  <section class="panel" id="tab-agency" role="tabpanel" aria-labelledby="tb-agency">
+    <div class="card">
+      <h2 data-i="desks">Desks</h2>
+      <div class="row" style="margin-bottom:.6rem">
+        <label for="focus" data-i="focus">Focus region</label>
+        <select id="focus" class="grow"></select>
+      </div>
+      <div id="desks"></div>
+    </div>
+    <div class="card"><h2 data-i="upgrades">Upgrades</h2><div id="ups"></div></div>
+    <div class="card"><h2 data-i="regionsTitle">Regions</h2><div id="regions"></div></div>
+  </section>
+
+  <section class="panel" id="tab-passport" role="tabpanel" aria-labelledby="tb-passport" hidden>
+    <div class="book-wrap">
+      <div class="book">
+        <div class="page" id="page"></div>
+        <div class="pager">
+          <button id="prev" type="button" aria-label="Previous page">&#9664;</button>
+          <div class="info"><span id="pginfo"></span></div>
+          <button id="next" type="button" aria-label="Next page">&#9654;</button>
+        </div>
+        <div class="pager"><label class="info" for="jump" data-i="jump">Jump to region</label><select id="jump"></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-menu" role="tabpanel" aria-labelledby="tb-menu" hidden>
+    <div class="card">
+      <h2 data-i="renew">Renew passport</h2>
+      <p id="renew-text"></p>
+      <p class="muted" id="renew-info"></p>
+      <button class="btn" id="btn-renew" type="button"></button>
+      <p class="muted" id="stars-info" style="margin-top:.6rem"></p>
+    </div>
+    <div class="card">
+      <h2 data-i="save">Save and share</h2>
+      <div class="btns">
+        <button class="btn alt" id="btn-savenow" type="button" data-i="saveNow">Save now</button>
+        <button class="btn alt" id="btn-export" type="button" data-i="export">Export save</button>
+        <button class="btn alt" id="btn-import" type="button" data-i="import">Import save</button>
+        <button class="btn danger" id="btn-reset" type="button" data-i="reset">Delete save</button>
+      </div>
+      <p class="muted" id="stats"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i="footerMade">Made with Claude</span> &middot;
+  <a href="https://tugrulcan.com/" target="_blank" rel="noopener">tugrulcan.com</a>
+</footer>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog id="dlg-help" aria-labelledby="h-title">
+  <h2 id="h-title"></h2>
+  <div id="h-body"></div>
+  <p class="muted" id="h-fiction"></p>
+  <form method="dialog"><button class="btn" data-i="close">Close</button></form>
+</dialog>
+<dialog id="dlg-renew" aria-labelledby="rn-title">
+  <h2 id="rn-title" data-i="renew">Renew passport</h2>
+  <p id="rn-text"></p>
+  <div class="btns"><button class="btn" id="rn-ok" type="button"></button><button class="btn alt" id="rn-cancel" type="button" data-i="cancel">Cancel</button></div>
+</dialog>
+<dialog id="dlg-save" aria-labelledby="sv-title">
+  <h2 id="sv-title"></h2>
+  <p class="muted" id="sv-hint"></p>
+  <textarea id="sv-text" spellcheck="false" aria-labelledby="sv-title"></textarea>
+  <p id="sv-msg" role="status" class="muted"></p>
+  <div class="btns"><button class="btn" id="sv-act" type="button"></button><button class="btn alt" id="sv-close" type="button" data-i="close">Close</button></div>
+</dialog>
+<dialog id="dlg-welcome" aria-labelledby="w-title">
+  <h2 id="w-title"></h2><p id="w-text"></p><p class="muted" id="w-cap"></p>
+  <form method="dialog"><button class="btn" data-i="ok">OK</button></form>
+</dialog>
+</body>
+</html>
